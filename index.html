@@ -263,10 +263,9 @@ async function rpcCall(method, params) {
 }
 
 function encodeExactInputSingle({ tokenIn, tokenOut, recipient, amountIn, amountOutMinimum }) {
-  const deadline = BigInt(Math.floor(Date.now() / 1000) + 1200); // 20 min
   return "0x04e45aaf"
     + addrParam(tokenIn) + addrParam(tokenOut) + uintParam(FEE)
-    + addrParam(recipient) + uintParam(deadline) + uintParam(amountIn) + uintParam(amountOutMinimum) + uintParam(0n);
+    + addrParam(recipient) + uintParam(amountIn) + uintParam(amountOutMinimum) + uintParam(0n);
 }
 function encodeApprove(spender, amount) {
   return "0x095ea7b3" + addrParam(spender) + uintParam(amount);
