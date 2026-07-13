@@ -3,375 +3,151 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>NOXA Swap — DBK Chain</title>
+<title>NOXA Swap (DBK Chain) — self-verified</title>
 <style>
   :root { color-scheme: dark; }
-  * { box-sizing: border-box; margin: 0; padding: 0; }
+  * { box-sizing: border-box; }
   body {
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    background: #080a0e;
-    color: #e8e8e8;
-    min-height: 100vh;
+    background: #0b0d10; color: #e8e8e8; max-width: 720px; margin: 20px auto; padding: 0 14px;
     font-size: 14px;
   }
-
-  /* ── Header ── */
-  .header {
-    display: flex; align-items: center; justify-content: space-between;
-    padding: 14px 20px;
-    border-bottom: 1px solid #1e2228;
-    background: #0b0d12;
-    position: sticky; top: 0; z-index: 10;
+  h1 { font-size: 17px; margin: 0 0 8px; }
+  .warn {
+    background: #2a1f0a; border: 1px solid #5a4210; color: #f0c96a;
+    padding: 8px 12px; border-radius: 8px; font-size: 12px; margin-bottom: 10px;
   }
-  .logo { display: flex; align-items: center; gap: 8px; }
-  .logo-dot { width: 8px; height: 8px; border-radius: 50%; background: #3d7cf4; }
-  .logo-text { font-size: 15px; font-weight: 700; letter-spacing: -.02em; }
-  .logo-chain { font-size: 11px; color: #556; padding: 2px 7px; border-radius: 99px; background: #1a1d24; border: 1px solid #2a2f38; margin-left: 4px; }
-
-  #connectBtn {
-    padding: 8px 16px; border-radius: 8px; border: none;
+  .topgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+  .card {
+    background: #15181c; border: 1px solid #262b31; border-radius: 10px;
+    padding: 12px 14px; margin-bottom: 10px;
+  }
+  .card h2 {
+    margin: 0 0 8px; font-size: 12px; color: #9aa4af; text-transform: uppercase; letter-spacing: .04em;
+  }
+  .addr { font-family: ui-monospace, monospace; font-size: 11px; color: #6f7883; line-height: 1.6; }
+  label { display: block; font-size: 12px; color: #9aa4af; margin: 8px 0 3px; }
+  input {
+    width: 100%; background: #0b0d10; border: 1px solid #2a2f36;
+    color: #e8e8e8; padding: 8px; border-radius: 7px; font-size: 14px;
+  }
+  input[type="checkbox"] { width: auto; margin-right: 6px; vertical-align: middle; }
+  .checkline { display: flex; align-items: center; margin-top: 8px; font-size: 12px; color: #9aa4af; }
+  button {
+    margin-top: 8px; padding: 8px 14px; border-radius: 7px; border: none;
     background: #3d7cf4; color: white; font-size: 13px; cursor: pointer; font-weight: 600;
-    display: flex; align-items: center; gap: 6px; transition: background .15s;
   }
-  #connectBtn:hover { background: #2e6ce0; }
-  #connectBtn.connected { background: #1a2535; border: 1px solid #2a3a52; color: #7fb2ff; }
-  .wallet-dot { width: 7px; height: 7px; border-radius: 50%; background: #4ade80; }
-
-  /* ── Main ── */
-  .main { max-width: 480px; margin: 32px auto; padding: 0 16px 60px; }
-
-  /* ── Price bar ── */
-  .pricebar {
-    display: flex; align-items: center; justify-content: space-between;
-    background: #10131a; border: 1px solid #1e2228; border-radius: 12px;
-    padding: 12px 16px; margin-bottom: 18px; gap: 10px; flex-wrap: wrap;
-  }
-  .pricebar-left { display: flex; align-items: center; gap: 10px; }
-  .pair-icon { font-size: 20px; }
-  .pair-label { font-size: 13px; font-weight: 600; }
-  .pair-sub { font-size: 11px; color: #5a6370; margin-top: 1px; }
-  .price-val { font-size: 18px; font-weight: 700; }
-  .price-sub { font-size: 11px; color: #5a6370; margin-top: 1px; text-align: right; }
-  #refreshPriceBtn { background: none; border: 1px solid #2a2f38; color: #8a929c; padding: 5px 10px; border-radius: 7px; font-size: 11px; cursor: pointer; }
-  #refreshPriceBtn:hover { border-color: #4a5260; color: #e8e8e8; }
-
-  /* ── Balances ── */
-  .balances {
-    display: flex; gap: 8px; margin-bottom: 18px;
-  }
-  .bal-card {
-    flex: 1; background: #10131a; border: 1px solid #1e2228;
-    border-radius: 10px; padding: 11px 14px;
-  }
-  .bal-label { font-size: 11px; color: #556; margin-bottom: 4px; }
-  .bal-value { font-size: 15px; font-weight: 600; }
-  .bal-value.eth-color { color: #7fb2ff; }
-  .bal-value.noxa-color { color: #a78bfa; }
-
-  /* ── Swap card ── */
-  .swap-card {
-    background: #0f1218; border: 1px solid #1e2228;
-    border-radius: 16px; overflow: hidden;
-  }
-
-  .tabs { display: flex; border-bottom: 1px solid #1e2228; }
-  .tab {
-    flex: 1; padding: 12px; text-align: center;
-    font-size: 13px; font-weight: 600; cursor: pointer;
-    color: #5a6370; border-bottom: 2px solid transparent;
-    transition: color .15s; background: none; border-top: none; border-left: none; border-right: none;
-  }
-  .tab.active { color: #e8e8e8; border-bottom-color: #3d7cf4; }
-  .tab:hover:not(.active) { color: #a0a8b0; }
-
-  .tabpanel { display: none; padding: 20px; }
-  .tabpanel.active { display: block; }
-
-  /* ── Form elements ── */
-  .field { margin-bottom: 14px; }
-  .field-label {
-    display: flex; justify-content: space-between; align-items: center;
-    font-size: 11px; color: #5a6370; margin-bottom: 6px; text-transform: uppercase; letter-spacing: .04em;
-  }
-  .max-btn {
-    font-size: 11px; color: #3d7cf4; background: none; border: none;
-    cursor: pointer; padding: 0; font-weight: 600;
-  }
-  .max-btn:hover { color: #7fb2ff; }
-
-  .input-wrap { position: relative; }
-  .input-wrap input {
-    width: 100%; background: #080a0e; border: 1px solid #2a2f38;
-    color: #e8e8e8; padding: 11px 80px 11px 13px;
-    border-radius: 10px; font-size: 16px; font-weight: 500;
-    transition: border-color .15s;
-  }
-  .input-wrap input:focus { outline: none; border-color: #3d7cf4; }
-  .input-token {
-    position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
-    font-size: 13px; font-weight: 700; color: #8a929c;
-  }
-
-  .pay-options { display: flex; gap: 8px; margin-bottom: 14px; }
-  .pay-opt {
-    flex: 1; padding: 9px 10px; border-radius: 8px;
-    border: 1px solid #2a2f38; background: #080a0e;
-    color: #8a929c; font-size: 12px; font-weight: 600; cursor: pointer;
-    text-align: center; transition: all .15s;
-  }
-  .pay-opt.selected { border-color: #3d7cf4; color: #3d7cf4; background: #0e1929; }
-
-  .slippage-row { display: flex; gap: 6px; align-items: center; margin-bottom: 14px; }
-  .slippage-label { font-size: 11px; color: #5a6370; flex-shrink: 0; }
-  .slip-preset {
-    padding: 5px 10px; border-radius: 6px; border: 1px solid #2a2f38;
-    background: none; color: #8a929c; font-size: 12px; cursor: pointer; white-space: nowrap;
-  }
-  .slip-preset.active { border-color: #3d7cf4; color: #3d7cf4; background: #0e1929; }
-  .slip-custom { width: 70px; background: #080a0e; border: 1px solid #2a2f38; color: #e8e8e8; padding: 5px 8px; border-radius: 6px; font-size: 12px; }
-  .slip-custom:focus { outline: none; border-color: #3d7cf4; }
-
-  .dryrun-row {
-    display: flex; align-items: center; gap: 8px;
-    padding: 9px 12px; border-radius: 8px; background: #12151c; border: 1px solid #1e2228;
-    margin-bottom: 14px; cursor: pointer;
-  }
-  .dryrun-row input[type=checkbox] { width: 15px; height: 15px; accent-color: #3d7cf4; cursor: pointer; }
-  .dryrun-label { font-size: 12px; color: #8a929c; line-height: 1.4; user-select: none; }
-
-  /* ── Action buttons ── */
-  .actions { display: flex; flex-direction: column; gap: 8px; }
-  .btn-approve {
-    padding: 11px; border-radius: 10px; border: 1px solid #2a3a52;
-    background: #0e1929; color: #7fb2ff; font-size: 13px; cursor: pointer; font-weight: 600;
-    transition: background .15s;
-  }
-  .btn-approve:hover { background: #152035; }
-  .btn-primary {
-    padding: 13px; border-radius: 10px; border: none;
-    background: #3d7cf4; color: white; font-size: 14px; cursor: pointer; font-weight: 700;
-    transition: background .15s;
-  }
-  .btn-primary:hover:not(:disabled) { background: #2e6ce0; }
-  .btn-primary:disabled { opacity: .35; cursor: not-allowed; }
-  .btn-sell { background: #7c3dca; }
-  .btn-sell:hover:not(:disabled) { background: #6b32b0; }
-
-  /* ── Output area ── */
-  .out-area {
-    margin-top: 14px; padding: 12px 14px;
-    background: #080a0e; border-radius: 10px; border: 1px solid #1e2228;
-    font-size: 12.5px; line-height: 1.6; color: #b8c0c8; white-space: pre-wrap; word-break: break-all;
-    display: none;
-  }
-  .out-area.visible { display: block; }
+  button.secondary { background: #262b31; color: #e8e8e8; }
+  button:disabled { opacity: .45; cursor: not-allowed; }
+  button.small { padding: 6px 10px; font-size: 12px; }
+  .row { display: flex; gap: 6px; flex-wrap: wrap; }
+  .out { margin-top: 8px; font-size: 12.5px; color: #b8c0c8; white-space: pre-wrap; word-break: break-all; }
   .ok { color: #4ade80; }
   .err { color: #f87171; }
-  .pill { display: inline-block; padding: 1px 8px; border-radius: 99px; background: #1c2127; font-size: 11px; color: #9aa4af; }
-  .sim-result { background: #0e1a14; border: 1px solid #1a3328; border-radius: 8px; padding: 10px 12px; margin-top: 10px; }
-  .sim-row { display: flex; justify-content: space-between; align-items: center; font-size: 12px; margin-bottom: 4px; }
-  .sim-row:last-child { margin-bottom: 0; }
-  .sim-row .label { color: #5a7060; }
-  .sim-row .value { font-weight: 600; color: #4ade80; }
+  .pill { display: inline-block; padding: 2px 8px; border-radius: 999px; background: #1c2127; font-size: 11px; color: #9aa4af; }
 
-  /* ── Addresses ── */
-  .addr-section { margin-top: 18px; }
-  .addr-toggle {
-    width: 100%; padding: 10px 14px; background: #10131a; border: 1px solid #1e2228;
-    border-radius: 10px; color: #5a6370; font-size: 12px; cursor: pointer;
-    display: flex; align-items: center; justify-content: space-between;
+  .tabs { display: flex; gap: 4px; margin-bottom: -1px; }
+  .tab {
+    padding: 7px 16px; border-radius: 8px 8px 0 0; background: #12151a; color: #8a929c;
+    cursor: pointer; font-size: 13px; font-weight: 600; border: 1px solid #262b31; border-bottom: none;
   }
-  .addr-toggle:hover { color: #8a929c; }
-  .addr-content {
-    display: none; background: #10131a; border: 1px solid #1e2228; border-top: none;
-    border-radius: 0 0 10px 10px; padding: 12px 14px;
-  }
-  .addr-content.open { display: block; }
-  .addr-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 12px; }
-  .addr-row:last-child { margin-bottom: 0; }
-  .addr-key { color: #5a6370; }
-  .addr-val { font-family: ui-monospace, monospace; font-size: 11px; color: #8a929c; }
-  .addr-val a { color: #7fb2ff; text-decoration: none; }
-  .addr-val a:hover { text-decoration: underline; }
+  .tab.active { background: #15181c; color: #e8e8e8; }
+  .tabpanel { display: none; }
+  .tabpanel.active { display: block; }
 
-  .unwrap-note { margin-top: 10px; padding: 10px 12px; background: #12151c; border-radius: 8px; font-size: 12px; color: #5a6370; line-height: 1.5; }
-  .unwrap-note code { font-family: ui-monospace, monospace; color: #a78bfa; }
-
-  @media (max-width: 500px) {
-    .main { margin: 16px auto; }
-    .pricebar { padding: 10px 12px; }
-    .price-val { font-size: 16px; }
-    .tabpanel { padding: 16px; }
-  }
+  details summary { cursor: pointer; font-size: 12px; color: #6f7883; }
+  @media (max-width: 560px) { .topgrid { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
 
-<!-- ── Header ── -->
-<header class="header">
-  <div class="logo">
-    <div class="logo-dot"></div>
-    <span class="logo-text">NOXA Swap</span>
-    <span class="logo-chain">DBK Chain</span>
+<h1>NOXA Swap Tool — DBK Chain</h1>
+<div class="warn">
+  Signs exclusively through your connected browser wallet (Rabby/MetaMask). No private key is ever
+  processed by this page. You confirm every real transaction manually in your wallet — double-check
+  the destination address and amount there before approving.
+</div>
+
+<div class="topgrid">
+  <div class="card">
+    <h2>Wallet</h2>
+    <button id="connectBtn" class="small">Connect</button>
+    <button id="priceBtn" class="small secondary">Fetch price</button>
+    <div class="out" id="walletOut"></div>
+    <div class="out" id="priceOut"></div>
   </div>
-  <button id="connectBtn">Connect Wallet</button>
-</header>
-
-<!-- ── Main ── -->
-<main class="main">
-
-  <!-- Price bar -->
-  <div class="pricebar">
-    <div class="pricebar-left">
-      <span class="pair-icon">⚡</span>
-      <div>
-        <div class="pair-label">NOXA / ETH</div>
-        <div class="pair-sub">Uniswap V3 · 1% fee</div>
-      </div>
-    </div>
-    <div style="text-align:right;">
-      <div class="price-val" id="priceVal">—</div>
-      <div class="price-sub">
-        NOXA per ETH &nbsp;
-        <button id="refreshPriceBtn">↺ Refresh</button>
-      </div>
+  <div class="card">
+    <h2>Verified addresses</h2>
+    <div class="addr">
+      Router: 0xD9eC2db5f3D1b236843925949fe5bd8a3836FCcB<br>
+      NOXA: 0x6778980c66bcd9A8F74D73BD1b608483c40E8DdE<br>
+      WETH: 0x4200000000000000000000000000000000000006<br>
+      Fee 10000 (1%) · Chain 20240603
     </div>
   </div>
+</div>
 
-  <!-- Balances (hidden until connected) -->
-  <div class="balances" id="balancesRow" style="display:none;">
-    <div class="bal-card">
-      <div class="bal-label">ETH Balance</div>
-      <div class="bal-value eth-color" id="ethBal">—</div>
-    </div>
-    <div class="bal-card">
-      <div class="bal-label">NOXA Balance</div>
-      <div class="bal-value noxa-color" id="noxaBal">—</div>
-    </div>
-  </div>
+<div class="tabs">
+  <div class="tab active" data-tab="buy">Buy</div>
+  <div class="tab" data-tab="sell">Sell</div>
+</div>
 
-  <!-- Swap card -->
-  <div class="swap-card">
-    <div class="tabs">
-      <button class="tab active" data-tab="buy">Buy NOXA</button>
-      <button class="tab" data-tab="sell">Sell NOXA</button>
-    </div>
+<div class="card" style="border-top-left-radius:0;">
 
-    <!-- BUY panel -->
-    <div id="tab-buy" class="tabpanel active">
-      <div class="pay-options">
-        <div class="pay-opt selected" id="payNativeOpt" onclick="setPayWith('native')">💎 ETH (native)</div>
-        <div class="pay-opt" id="payWethOpt" onclick="setPayWith('weth')">📦 WETH</div>
-      </div>
-
-      <div class="field">
-        <div class="field-label">
-          <span>Amount to pay</span>
-          <button class="max-btn" id="buyMaxBtn" onclick="setBuyMax()">MAX</button>
-        </div>
-        <div class="input-wrap">
-          <input id="buyAmount" type="number" step="0.0001" min="0" placeholder="0.005">
-          <span class="input-token" id="buyToken">ETH</span>
-        </div>
-      </div>
-
-      <div class="slippage-row">
-        <span class="slippage-label">Slippage</span>
-        <button class="slip-preset" data-slip="1" onclick="setSlippage('buy',1,this)">1%</button>
-        <button class="slip-preset active" data-slip="3" onclick="setSlippage('buy',3,this)">3%</button>
-        <button class="slip-preset" data-slip="5" onclick="setSlippage('buy',5,this)">5%</button>
-        <input class="slip-custom" id="buySlippage" type="number" step="0.5" value="3" min="0.1" max="50">
-      </div>
-
-      <label class="dryrun-row" for="buyDryRun">
-        <input type="checkbox" id="buyDryRun" checked>
-        <span class="dryrun-label">Dry run — simulate without a real wallet (for preview only)</span>
+  <div id="tab-buy" class="tabpanel active">
+    <label>Pay with</label>
+    <div class="row" style="margin-top:2px;">
+      <label style="display:flex; align-items:center; gap:4px; font-size:13px; color:#e8e8e8; margin:0;">
+        <input type="radio" name="buyPayWith" value="native" id="payNative" checked style="width:auto;"> ETH (native)
       </label>
-
-      <div class="actions">
-        <button class="btn-approve" id="buyApproveBtn" style="display:none;" onclick="onBuyApprove()">1. Approve WETH spending</button>
-        <button class="btn-primary" id="buySimBtn" onclick="onBuySimulate()">Simulate</button>
-        <button class="btn-primary" id="buySwapBtn" disabled onclick="onBuySwap()">Execute Swap</button>
-      </div>
-      <div class="out-area" id="buyOut"></div>
-    </div>
-
-    <!-- SELL panel -->
-    <div id="tab-sell" class="tabpanel">
-      <div class="field">
-        <div class="field-label">
-          <span>NOXA amount to sell</span>
-          <button class="max-btn" id="sellMaxBtn" onclick="setSellMax()">MAX</button>
-        </div>
-        <div class="input-wrap">
-          <input id="sellAmount" type="number" step="1" min="0" placeholder="100">
-          <span class="input-token">NOXA</span>
-        </div>
-      </div>
-
-      <div class="slippage-row">
-        <span class="slippage-label">Slippage</span>
-        <button class="slip-preset" data-slip="1" onclick="setSlippage('sell',1,this)">1%</button>
-        <button class="slip-preset active" data-slip="3" onclick="setSlippage('sell',3,this)">3%</button>
-        <button class="slip-preset" data-slip="5" onclick="setSlippage('sell',5,this)">5%</button>
-        <input class="slip-custom" id="sellSlippage" type="number" step="0.5" value="3" min="0.1" max="50">
-      </div>
-
-      <label class="dryrun-row" for="sellDryRun">
-        <input type="checkbox" id="sellDryRun" checked>
-        <span class="dryrun-label">Dry run — simulate without a real wallet (for preview only)</span>
+      <label style="display:flex; align-items:center; gap:4px; font-size:13px; color:#e8e8e8; margin:0;">
+        <input type="radio" name="buyPayWith" value="weth" id="payWeth" style="width:auto;"> WETH (already in wallet)
       </label>
-
-      <div class="actions">
-        <button class="btn-approve btn-sell" id="sellApproveBtn" onclick="onSellApprove()">1. Approve NOXA spending</button>
-        <button class="btn-primary btn-sell" id="sellSimBtn" onclick="onSellSimulate()">2. Simulate</button>
-        <button class="btn-primary btn-sell" id="sellSwapBtn" disabled onclick="onSellSwap()">3. Execute Swap</button>
-      </div>
-      <div class="out-area" id="sellOut"></div>
-
-      <div class="unwrap-note">
-        💡 You receive <strong>WETH</strong>, not native ETH. To unwrap: call
-        <code>withdraw(uint256 wad)</code> on the WETH contract with the amount in wei.
-      </div>
     </div>
+    <label>Amount</label>
+    <input id="buyAmount" type="number" step="0.0001" placeholder="0.005">
+    <label>Slippage buffer (%)</label>
+    <input id="buySlippage" type="number" step="0.5" value="5">
+    <div class="checkline">
+      <input type="checkbox" id="buyDryRun" checked>
+      <label for="buyDryRun" style="margin:0;">Dry run (simulates with fictional balance, no wallet needed)</label>
+    </div>
+    <div class="row">
+      <button id="buyApproveBtn" class="secondary small" style="display:none;">1. Approve WETH</button>
+      <button id="buySimBtn" class="secondary">Simulate</button>
+      <button id="buySwapBtn" disabled>Execute swap</button>
+    </div>
+    <div class="out" id="buyOut"></div>
   </div>
 
-  <!-- Addresses -->
-  <div class="addr-section">
-    <button class="addr-toggle" onclick="toggleAddrs()">
-      <span>Contract addresses</span>
-      <span id="addrChevron">▼</span>
-    </button>
-    <div class="addr-content" id="addrContent">
-      <div class="addr-row">
-        <span class="addr-key">Router</span>
-        <span class="addr-val"><a href="https://scan.dbkchain.io/address/0xD9eC2db5f3D1b236843925949fe5bd8a3836FCcB" target="_blank">0xD9eC…FCcB</a></span>
-      </div>
-      <div class="addr-row">
-        <span class="addr-key">NOXA token</span>
-        <span class="addr-val"><a href="https://scan.dbkchain.io/address/0x6778980c66bcd9A8F74D73BD1b608483c40E8DdE" target="_blank">0x6778…8DdE</a></span>
-      </div>
-      <div class="addr-row">
-        <span class="addr-key">WETH</span>
-        <span class="addr-val"><a href="https://scan.dbkchain.io/address/0x4200000000000000000000000000000000000006" target="_blank">0x4200…0006</a></span>
-      </div>
-      <div class="addr-row">
-        <span class="addr-key">Pool</span>
-        <span class="addr-val"><a href="https://scan.dbkchain.io/address/0x00b9B5096dcB4AaD445E78C5A264DFe472867653" target="_blank">0x00b9…7653</a></span>
-      </div>
-      <div class="addr-row">
-        <span class="addr-key">Fee tier / Chain ID</span>
-        <span class="addr-val">10000 (1%) / 20240603</span>
-      </div>
+  <div id="tab-sell" class="tabpanel">
+    <label>NOXA amount</label>
+    <input id="sellAmount" type="number" step="0.0001" placeholder="1.0">
+    <label>Slippage buffer (%)</label>
+    <input id="sellSlippage" type="number" step="0.5" value="5">
+    <div class="checkline">
+      <input type="checkbox" id="sellDryRun" checked>
+      <label for="sellDryRun" style="margin:0;">Dry run (simulates with fictional balance+allowance, no wallet needed)</label>
     </div>
+    <div class="row">
+      <button id="sellApproveBtn" class="secondary small">1. Approve</button>
+      <button id="sellSimBtn" class="secondary small">2. Simulate</button>
+      <button id="sellSwapBtn" disabled class="small">3. Execute swap</button>
+    </div>
+    <div class="out" id="sellOut"></div>
+    <details style="margin-top:8px;">
+      <summary>You receive WETH, not native ETH — how do I unwrap it?</summary>
+      <div style="font-size:12px; color:#6f7883; margin-top:4px;">
+        Call <span class="addr" style="display:inline;">withdraw(uint256 wad)</span> on the WETH contract
+        (0x4200...0006) with the amount you received, in wei. 1:1, works any time.
+      </div>
+    </details>
   </div>
 
-</main>
+</div>
 
 <script>
-/* ══════════════════════════════════════════════════════════════════════
-   Minimal Keccak-256 (pure JS, no deps) — for storage slot calculation
-══════════════════════════════════════════════════════════════════════ */
+/* ---------- Minimal Keccak-256 (pure JS, no deps) ---------- */
 const KECCAK_RC = [
   0x0000000000000001n,0x0000000000008082n,0x800000000000808an,0x8000000080008000n,
   0x000000000000808bn,0x0000000080000001n,0x8000000080008081n,0x8000000000008009n,
@@ -389,26 +165,34 @@ function rotl64(x, n) { n = BigInt(n) % 64n; return ((x << n) | (x >> (64n - n))
 function keccakF1600(state) {
   for (let round = 0; round < 24; round++) {
     const C = new Array(5);
-    for (let x = 0; x < 5; x++) C[x] = state[x] ^ state[x+5] ^ state[x+10] ^ state[x+15] ^ state[x+20];
+    for (let x = 0; x < 5; x++) {
+      C[x] = state[x] ^ state[x+5] ^ state[x+10] ^ state[x+15] ^ state[x+20];
+    }
     const D = new Array(5);
     for (let x = 0; x < 5; x++) D[x] = C[(x+4)%5] ^ rotl64(C[(x+1)%5], 1);
     for (let x = 0; x < 5; x++) for (let y = 0; y < 5; y++) state[x+5*y] ^= D[x];
+
     const B = new Array(25);
-    for (let x = 0; x < 5; x++) for (let y = 0; y < 5; y++)
+    for (let x = 0; x < 5; x++) for (let y = 0; y < 5; y++) {
       B[y + 5*((2*x+3*y)%5)] = rotl64(state[x+5*y], KECCAK_R[x][y]);
-    for (let x = 0; x < 5; x++) for (let y = 0; y < 5; y++)
+    }
+    for (let x = 0; x < 5; x++) for (let y = 0; y < 5; y++) {
       state[x+5*y] = B[x+5*y] ^ ((~B[((x+1)%5)+5*y]) & B[((x+2)%5)+5*y]);
+    }
     state[0] ^= KECCAK_RC[round];
   }
 }
+
 function keccak256(bytes) {
-  const rate = 136;
+  const rate = 136; // bytes, for 256-bit output
   const state = new Array(25).fill(0n);
   let input = Array.from(bytes);
+  // pad10*1 with 0x01 domain (Keccak, not NIST SHA3)
   const padLen = rate - (input.length % rate);
   input = input.concat(new Array(padLen).fill(0));
   input[input.length - padLen] |= 0x01;
   input[input.length - 1] |= 0x80;
+
   for (let off = 0; off < input.length; off += rate) {
     for (let i = 0; i < rate / 8; i++) {
       let lane = 0n;
@@ -424,74 +208,49 @@ function keccak256(bytes) {
   }
   return out;
 }
-function keccak256Hex(hexStr) {
-  const bytes = new Uint8Array(hexStr.length / 2);
-  for (let i = 0; i < bytes.length; i++) bytes[i] = parseInt(hexStr.substr(i*2, 2), 16);
-  return Array.from(keccak256(bytes)).map(b => b.toString(16).padStart(2,"0")).join("");
+function keccak256Hex(hexStrNoPrefix) {
+  const bytes = new Uint8Array(hexStrNoPrefix.length / 2);
+  for (let i = 0; i < bytes.length; i++) bytes[i] = parseInt(hexStrNoPrefix.substr(i*2, 2), 16);
+  return Array.from(keccak256(bytes)).map(b => b.toString(16).padStart(2, "0")).join("");
 }
 
-/* ══════════════════════════════════════════════════════════════════════
-   Config
-══════════════════════════════════════════════════════════════════════ */
-const RPC_URL       = "https://rpc.mainnet.dbkchain.io/";
-const CHAIN_ID_HEX  = "0x134d8db"; // 20240603
-const CHAIN_ID_DEC  = 20240603;
-const ROUTER        = "0xD9eC2db5f3D1b236843925949fe5bd8a3836FCcB";
-const NOXA          = "0x6778980c66bcd9A8F74D73BD1b608483c40E8DdE";
-const WETH          = "0x4200000000000000000000000000000000000006";
-const POOL          = "0x00b9B5096dcB4AaD445E78C5A264DFe472867653";
-const FEE           = 10000n;
-const DRYRUN_ACCT   = "0x000000000000000000000000000000000000dEaD";
-const ERC20_BAL_SLOT   = 0;
-const ERC20_ALLOW_SLOT = 1;
+/* ---------- Config ---------- */
+const RPC_URL = "https://rpc.mainnet.dbkchain.io/";
+const CHAIN_ID_HEX = "0x134d8db"; // 20240603
+const ROUTER = "0xD9eC2db5f3D1b236843925949fe5bd8a3836FCcB";
+const NOXA = "0x6778980c66bcd9A8F74D73BD1b608483c40E8DdE";
+const WETH = "0x4200000000000000000000000000000000000006";
+const FEE = 10000n;
+const DRYRUN_ACCOUNT = "0x000000000000000000000000000000000000dEaD";
 
-let account  = null;
-let payWith  = "native"; // "native" | "weth"
+let account = null;
 
-/* ══════════════════════════════════════════════════════════════════════
-   ABI helpers
-══════════════════════════════════════════════════════════════════════ */
-function pad32(hex) { return hex.padStart(64, "0"); }
-function addrParam(a) { return pad32(a.toLowerCase().replace("0x","")); }
+/* ---------- ABI / hex helpers ---------- */
+function pad32(hexNoPrefix) { return hexNoPrefix.padStart(64, "0"); }
+function addrParam(addr) { return pad32(addr.toLowerCase().replace("0x", "")); }
 function uintParam(bi) { return pad32(bi.toString(16)); }
-function toWei(s, dec = 18) {
-  if (!s || isNaN(Number(s))) return 0n;
-  const [whole, frac = ""] = String(s).split(".");
-  return BigInt((whole||"0") + (frac + "0".repeat(dec)).slice(0, dec));
+function toWei(amountStr) {
+  const [whole, frac = ""] = amountStr.split(".");
+  const fracPadded = (frac + "0".repeat(18)).slice(0, 18);
+  return BigInt((whole || "0") + fracPadded);
 }
-function fromWei(bi, dec = 18, show = 4) {
-  const s = bi.toString().padStart(dec + 1, "0");
-  const whole = s.slice(0, -dec) || "0";
-  const frac = s.slice(-dec).slice(0, show);
+function fromWei(bi, decimals = 6) {
+  const s = bi.toString().padStart(19, "0");
+  const whole = s.slice(0, -18) || "0";
+  const frac = s.slice(-18).slice(0, decimals);
   return `${whole}.${frac}`;
 }
-function mappingSlot(keyHex, slot) {
-  return "0x" + keccak256Hex(addrParam(keyHex) + pad32(slot.toString(16)));
+
+function mappingSlotKey(keyAddrHex, slotIndex) {
+  const packed = addrParam(keyAddrHex) + pad32(slotIndex.toString(16));
+  return "0x" + keccak256Hex(packed);
 }
-function nestedMappingSlot(outerHex, innerHex, slot) {
-  return "0x" + keccak256Hex(addrParam(innerHex) + mappingSlot(outerHex, slot).slice(2));
+function nestedMappingSlotKey(outerKeyAddrHex, innerKeyAddrHex, slotIndex) {
+  const innerHash = mappingSlotKey(outerKeyAddrHex, slotIndex).slice(2);
+  const packed = addrParam(innerKeyAddrHex) + innerHash;
+  return "0x" + keccak256Hex(packed);
 }
 
-/* encodeExactInputSingle — Uniswap V3 Router2 struct includes deadline */
-function encodeExactInputSingle({ tokenIn, tokenOut, recipient, amountIn, amountOutMinimum, deadline }) {
-  const dl = deadline || BigInt(Math.floor(Date.now() / 1000) + 1200); // 20 min default
-  return "0x04e45aaf"
-    + addrParam(tokenIn)
-    + addrParam(tokenOut)
-    + uintParam(FEE)
-    + addrParam(recipient)
-    + uintParam(dl)
-    + uintParam(amountIn)
-    + uintParam(amountOutMinimum)
-    + uintParam(0n); // sqrtPriceLimitX96
-}
-function encodeApprove(spender, amount) { return "0x095ea7b3" + addrParam(spender) + uintParam(amount); }
-function encodeAllowance(owner, spender) { return "0xdd62ed3e" + addrParam(owner) + addrParam(spender); }
-function encodeBalanceOf(addr) { return "0x70a08231" + addrParam(addr); }
-
-/* ══════════════════════════════════════════════════════════════════════
-   RPC
-══════════════════════════════════════════════════════════════════════ */
 async function rpcCall(method, params) {
   const res = await fetch(RPC_URL, {
     method: "POST",
@@ -503,25 +262,38 @@ async function rpcCall(method, params) {
   return j.result;
 }
 
-/* ══════════════════════════════════════════════════════════════════════
-   Wallet
-══════════════════════════════════════════════════════════════════════ */
-async function connectWallet() {
-  const btn = document.getElementById("connectBtn");
-  btn.textContent = "Connecting…";
-  try {
-    if (!window.ethereum) throw new Error("No wallet found — install Rabby or MetaMask.");
-    const accounts = await window.ethereum.request({ method: "eth_requestAccounts" });
-    account = accounts[0];
-    if (!account) throw new Error("No address returned.");
+function encodeExactInputSingle({ tokenIn, tokenOut, recipient, amountIn, amountOutMinimum }) {
+  return "0x04e45aaf"
+    + addrParam(tokenIn) + addrParam(tokenOut) + uintParam(FEE)
+    + addrParam(recipient) + uintParam(amountIn) + uintParam(amountOutMinimum) + uintParam(0n);
+}
+function encodeApprove(spender, amount) {
+  return "0x095ea7b3" + addrParam(spender) + uintParam(amount);
+}
+function encodeAllowance(owner, spender) {
+  return "0xdd62ed3e" + addrParam(owner) + addrParam(spender);
+}
 
-    let chainId = await window.ethereum.request({ method: "eth_chainId" });
+async function ensureWallet() {
+  if (!window.ethereum) throw new Error("No wallet extension found (is Rabby/MetaMask installed?).");
+  return window.ethereum;
+}
+
+async function connectWallet() {
+  const out = document.getElementById("walletOut");
+  out.textContent = "connecting...";
+  try {
+    const eth = await ensureWallet();
+    const accounts = await eth.request({ method: "eth_requestAccounts" });
+    account = accounts[0];
+    if (!account) throw new Error("No address received (did you approve access in the extension?).");
+    let chainId = await eth.request({ method: "eth_chainId" });
     if (chainId.toLowerCase() !== CHAIN_ID_HEX) {
       try {
-        await window.ethereum.request({ method: "wallet_switchEthereumChain", params: [{ chainId: CHAIN_ID_HEX }] });
+        await eth.request({ method: "wallet_switchEthereumChain", params: [{ chainId: CHAIN_ID_HEX }] });
       } catch (e) {
         if (e.code === 4902) {
-          await window.ethereum.request({
+          await eth.request({
             method: "wallet_addEthereumChain",
             params: [{
               chainId: CHAIN_ID_HEX, chainName: "DBK Chain",
@@ -529,300 +301,165 @@ async function connectWallet() {
               rpcUrls: [RPC_URL], blockExplorerUrls: ["https://scan.dbkchain.io"],
             }],
           });
-        } else throw e;
+        } else { throw e; }
       }
-      chainId = await window.ethereum.request({ method: "eth_chainId" });
+      chainId = await eth.request({ method: "eth_chainId" });
     }
-
-    const short = account.slice(0,6) + "…" + account.slice(-4);
-    btn.innerHTML = `<span class="wallet-dot"></span>${short}`;
-    btn.classList.add("connected");
-    // enable execute buttons that were waiting for wallet
-    document.getElementById("buySwapBtn").disabled = !lastBuyMin;
-    document.getElementById("sellSwapBtn").disabled = !lastSellMin;
-    await refreshBalances();
-    document.getElementById("balancesRow").style.display = "flex";
-    // listen for account changes
-    window.ethereum.on("accountsChanged", accs => { if (!accs.length) location.reload(); else { account = accs[0]; refreshBalances(); } });
-    window.ethereum.on("chainChanged", () => location.reload());
+    out.innerHTML = `<span class="ok">${account.slice(0,6)}...${account.slice(-4)}</span> ` +
+      (chainId.toLowerCase() === CHAIN_ID_HEX ? '<span class="pill">DBK Chain ✓</span>' : '<span class="err">⚠ wrong chain</span>');
   } catch (e) {
-    btn.textContent = "Connect Wallet";
-    alert("Connection failed: " + (e.message || e));
+    console.error(e);
+    out.innerHTML = `<span class="err">${e.message || e}</span>`;
   }
 }
 
-async function refreshBalances() {
-  if (!account) return;
+async function fetchPoolPrice() {
+  const out = document.getElementById("priceOut");
+  out.textContent = "loading...";
   try {
-    const [ethHex, noxaHex] = await Promise.all([
-      rpcCall("eth_getBalance", [account, "latest"]),
-      rpcCall("eth_call", [{ to: NOXA, data: encodeBalanceOf(account) }, "latest"]),
-    ]);
-    document.getElementById("ethBal").textContent = fromWei(BigInt(ethHex), 18, 4) + " ETH";
-    document.getElementById("noxaBal").textContent = Number(fromWei(BigInt(noxaHex), 18, 2)).toLocaleString() + " NOXA";
-  } catch (_) {}
-}
-
-/* ══════════════════════════════════════════════════════════════════════
-   Price
-══════════════════════════════════════════════════════════════════════ */
-async function fetchPrice() {
-  document.getElementById("priceVal").textContent = "loading…";
-  try {
+    const POOL = "0x00b9B5096dcB4AaD445E78C5A264DFe472867653";
     const result = await rpcCall("eth_call", [{ to: POOL, data: "0x3850c7bd" }, "latest"]);
-    const sqrtPriceX96 = BigInt("0x" + result.slice(2, 66));
-    // price = (sqrtPriceX96 / 2^96)^2 — gives token1/token0 ratio
-    // token0 = lower address. Need to check which is token0.
-    const noxa = BigInt(NOXA.toLowerCase());
-    const weth = BigInt(WETH.toLowerCase());
-    let rawPrice = Number(sqrtPriceX96) ** 2 / Number(2n ** 192n);
-    // If WETH < NOXA (token0=WETH), price = NOXA per WETH
-    // If NOXA < WETH (token0=NOXA), price = WETH per NOXA → invert
-    if (noxa < weth) rawPrice = 1 / rawPrice;
-    document.getElementById("priceVal").textContent = rawPrice > 1000
-      ? rawPrice.toLocaleString(undefined, {maximumFractionDigits: 0})
-      : rawPrice.toFixed(4);
+    const sqrtPriceX96 = BigInt("0x" + result.slice(2).slice(0, 64));
+    const price = Number(sqrtPriceX96) ** 2 / Number(2n ** 192n);
+    out.innerHTML = `1 WETH ≈ <b>${price.toFixed(3)}</b> NOXA`;
   } catch (e) {
-    document.getElementById("priceVal").textContent = "—";
-    console.warn("price error", e.message);
+    out.innerHTML = `<span class="err">${e.message}</span>`;
   }
 }
 
-/* ══════════════════════════════════════════════════════════════════════
-   UI helpers
-══════════════════════════════════════════════════════════════════════ */
-function setPayWith(val) {
-  payWith = val;
-  document.getElementById("payNativeOpt").classList.toggle("selected", val === "native");
-  document.getElementById("payWethOpt").classList.toggle("selected", val === "weth");
-  document.getElementById("buyToken").textContent = val === "native" ? "ETH" : "WETH";
-  document.getElementById("buyApproveBtn").style.display = val === "weth" ? "" : "none";
-  document.getElementById("buySwapBtn").disabled = true;
-  lastBuyMin = null;
-}
+/* ---------- Simulation (real or dry-run via state override) ---------- */
+// ERC20 balances/allowances live at slot 0 / slot 1 for both NOXA and WETH here (verified on-chain).
+const ERC20_BALANCE_SLOT = 0;
+const ERC20_ALLOWANCE_SLOT = 1;
 
-function setSlippage(side, val, el) {
-  document.querySelectorAll(`#tab-${side} .slip-preset`).forEach(b => b.classList.remove("active"));
-  el.classList.add("active");
-  document.getElementById(`${side}Slippage`).value = val;
-}
-
-function toggleAddrs() {
-  const c = document.getElementById("addrContent");
-  const ch = document.getElementById("addrChevron");
-  c.classList.toggle("open");
-  ch.textContent = c.classList.contains("open") ? "▲" : "▼";
-}
-
-function showOut(id, html) {
-  const el = document.getElementById(id);
-  el.innerHTML = html;
-  el.classList.add("visible");
-}
-
-async function setBuyMax() {
-  if (!account) { alert("Connect wallet first."); return; }
-  try {
-    const bal = BigInt(await rpcCall("eth_getBalance", [account, "latest"]));
-    // leave ~0.001 ETH for gas
-    const safe = bal > toWei("0.001") ? bal - toWei("0.001") : 0n;
-    document.getElementById("buyAmount").value = fromWei(safe, 18, 6);
-  } catch (_) {}
-}
-async function setSellMax() {
-  if (!account) { alert("Connect wallet first."); return; }
-  try {
-    const hex = await rpcCall("eth_call", [{ to: NOXA, data: encodeBalanceOf(account) }, "latest"]);
-    document.getElementById("sellAmount").value = fromWei(BigInt(hex), 18, 4);
-  } catch (_) {}
-}
-
-/* ══════════════════════════════════════════════════════════════════════
-   Simulation (with optional state_override for dry-run)
-══════════════════════════════════════════════════════════════════════ */
 async function simulateSwap({ tokenIn, tokenOut, amountIn, dryRun, payNative }) {
-  const from = dryRun ? DRYRUN_ACCT : account;
-  if (!dryRun && !from) throw new Error("Connect your wallet first (or enable Dry Run).");
-  const deadline = BigInt(Math.floor(Date.now() / 1000) + 1200);
-  const data = encodeExactInputSingle({ tokenIn, tokenOut, recipient: from, amountIn, amountOutMinimum: 0n, deadline });
-  const callObj = { to: ROUTER, data, from, gas: "0x7A120" };
+  const fromAddr = dryRun ? DRYRUN_ACCOUNT : account;
+  if (!dryRun && !fromAddr) throw new Error("Wallet not connected (or enable dry run).");
+  const data = encodeExactInputSingle({
+    tokenIn, tokenOut, recipient: fromAddr, amountIn, amountOutMinimum: 0n,
+  });
+  const callObj = { to: ROUTER, data, from: fromAddr, gas: "0x7A120" };
   if (payNative) callObj.value = "0x" + amountIn.toString(16);
 
   const params = [callObj, "latest"];
   if (dryRun) {
     const overrides = {};
     if (payNative) {
-      overrides[from] = { balance: "0x21e19e0c9bab2400000" }; // 10 000 ETH
+      overrides[fromAddr] = { balance: "0x21e19e0c9bab2400000" }; // 10,000 ETH fictional balance
     } else {
-      const balKey   = mappingSlot(from, ERC20_BAL_SLOT);
-      const allowKey = nestedMappingSlot(from, ROUTER, ERC20_ALLOW_SLOT);
+      const balKey = mappingSlotKey(fromAddr, ERC20_BALANCE_SLOT);
+      const allowKey = nestedMappingSlotKey(fromAddr, ROUTER, ERC20_ALLOWANCE_SLOT);
       overrides[tokenIn] = {
         stateDiff: {
-          [balKey]:   "0x" + pad32((10n ** 24n).toString(16)),
-          [allowKey]: "0x" + "f".repeat(64),
+          [balKey]: "0x" + pad32((10n ** 24n).toString(16)), // 1,000,000 tokens fictional balance
+          [allowKey]: "0x" + "f".repeat(64), // max allowance
         },
       };
     }
     params.push(overrides);
   }
-  return BigInt(await rpcCall("eth_call", params));
+  const result = await rpcCall("eth_call", params);
+  return BigInt(result);
 }
 
-/* ══════════════════════════════════════════════════════════════════════
-   Buy
-══════════════════════════════════════════════════════════════════════ */
+/* ---------- Buy ---------- */
 let lastBuyMin = null;
+function buyPayNative() { return document.querySelector('input[name="buyPayWith"]:checked').value === "native"; }
 
 async function onBuyApprove() {
-  if (!account) { alert("Connect wallet first."); return; }
-  showOut("buyOut", "checking allowance…");
+  const out = document.getElementById("buyOut");
+  if (!account) { out.innerHTML = '<span class="err">Connect wallet first.</span>'; return; }
+  out.textContent = "checking allowance...";
   try {
-    const amountIn = toWei(document.getElementById("buyAmount").value || "0");
-    const allowHex = await rpcCall("eth_call", [{ to: WETH, data: encodeAllowance(account, ROUTER) }, "latest"]);
-    if (BigInt(allowHex) >= amountIn) {
-      showOut("buyOut", `<span class="ok">✓ Allowance already sufficient</span> (${fromWei(BigInt(allowHex))} WETH). Proceed to Simulate.`);
+    const amountStr = document.getElementById("buyAmount").value || "0";
+    const amountIn = toWei(amountStr);
+    const allowanceHex = await rpcCall("eth_call", [{ to: WETH, data: encodeAllowance(account, ROUTER) }, "latest"]);
+    const allowance = BigInt(allowanceHex);
+    if (allowance >= amountIn) {
+      out.innerHTML = `<span class="ok">Allowance sufficient</span> (${fromWei(allowance)} WETH).`;
       return;
     }
-    const txHash = await window.ethereum.request({ method: "eth_sendTransaction", params: [{ from: account, to: WETH, data: encodeApprove(ROUTER, amountIn) }] });
-    showOut("buyOut", `<span class="ok">Approve sent:</span>\n<a href="https://scan.dbkchain.io/tx/${txHash}" target="_blank" style="color:#7fb2ff;">${txHash}</a>\n\nWait for confirmation, then click Simulate.`);
-  } catch (e) { showOut("buyOut", `<span class="err">Error: ${e.message}</span>`); }
+    const eth = await ensureWallet();
+    const data = encodeApprove(ROUTER, amountIn);
+    const txHash = await eth.request({ method: "eth_sendTransaction", params: [{ from: account, to: WETH, data }] });
+    out.innerHTML = `<span class="ok">Approve sent:</span> ${txHash}\nWait for confirmation, then simulate.`;
+  } catch (e) {
+    out.innerHTML = `<span class="err">${e.message}</span>`;
+  }
 }
 
 async function onBuySimulate() {
+  const out = document.getElementById("buyOut");
+  out.textContent = "simulating...";
   document.getElementById("buySwapBtn").disabled = true;
-  lastBuyMin = null;
-  showOut("buyOut", "simulating…");
   try {
     const amountStr = document.getElementById("buyAmount").value || "0";
-    const slip = parseFloat(document.getElementById("buySlippage").value || "3");
+    const slippage = parseFloat(document.getElementById("buySlippage").value || "5");
     const dryRun = document.getElementById("buyDryRun").checked;
-    const payNative = payWith === "native";
-    const tokenIn = payNative ? WETH : WETH; // always WETH→NOXA route; native ETH sent as msg.value
+    const payNative = buyPayNative();
     const amountIn = toWei(amountStr);
-    if (amountIn <= 0n) throw new Error("Enter a valid amount.");
-    const expectedOut = await simulateSwap({ tokenIn, tokenOut: NOXA, amountIn, dryRun, payNative });
-    const minOut = (expectedOut * BigInt(Math.round((100 - slip) * 100))) / 10000n;
-    lastBuyMin = { amountIn, minOut, payNative, deadline: BigInt(Math.floor(Date.now() / 1000) + 1200) };
-
-    showOut("buyOut", (dryRun ? '<span class="pill">DRY RUN</span>\n' : '') +
-      `<div class="sim-result">` +
-      `<div class="sim-row"><span class="label">You receive (est.)</span><span class="value">${Number(fromWei(expectedOut)).toLocaleString()} NOXA</span></div>` +
-      `<div class="sim-row"><span class="label">Min received (${slip}% slip)</span><span class="value">${Number(fromWei(minOut)).toLocaleString()} NOXA</span></div>` +
-      `<div class="sim-row"><span class="label">You pay</span><span class="value">${fromWei(amountIn)} ${payNative ? "ETH" : "WETH"}</span></div>` +
-      `</div>`);
+    if (amountIn <= 0n) throw new Error("Enter an amount");
+    const expectedOut = await simulateSwap({ tokenIn: WETH, tokenOut: NOXA, amountIn, dryRun, payNative });
+    const minOut = (expectedOut * BigInt(Math.round((100 - slippage) * 100))) / 10000n;
+    lastBuyMin = { amountIn, minOut, payNative };
+    out.innerHTML =
+      (dryRun ? '<span class="pill">DRY RUN</span> ' : '') +
+      `Output: <b>${fromWei(expectedOut)}</b> NOXA · min (${slippage}%): <b>${fromWei(minOut)}</b> NOXA`;
     if (account) document.getElementById("buySwapBtn").disabled = false;
   } catch (e) {
-    showOut("buyOut", `<span class="err">Simulation failed: ${e.message}</span>`);
+    out.innerHTML = `<span class="err">${e.message}${!payNativeSafe() ? ' (allowance may be too low — try "Approve WETH" first)' : ''}</span>`;
   }
 }
+function payNativeSafe() { try { return buyPayNative(); } catch { return true; } }
 
 async function onBuySwap() {
-  if (!account) { alert("Connect wallet first."); return; }
-  if (!lastBuyMin) { alert("Run simulation first."); return; }
-  const outEl = document.getElementById("buyOut");
-  outEl.innerHTML += `\n<span style="color:#8a929c;">Waiting for wallet confirmation…</span>`;
+  const out = document.getElementById("buyOut");
+  if (!account) { out.innerHTML += '\n<span class="err">Connect wallet first.</span>'; return; }
+  if (!lastBuyMin) { out.innerHTML += '\n<span class="err">Simulate first.</span>'; return; }
   try {
+    const eth = await ensureWallet();
     const data = encodeExactInputSingle({
       tokenIn: WETH, tokenOut: NOXA, recipient: account,
       amountIn: lastBuyMin.amountIn, amountOutMinimum: lastBuyMin.minOut,
-      deadline: lastBuyMin.deadline,
     });
     const tx = { from: account, to: ROUTER, data };
     if (lastBuyMin.payNative) tx.value = "0x" + lastBuyMin.amountIn.toString(16);
-    const txHash = await window.ethereum.request({ method: "eth_sendTransaction", params: [tx] });
-    outEl.innerHTML += `\n<span class="ok">✓ Transaction sent!</span>\n<a href="https://scan.dbkchain.io/tx/${txHash}" target="_blank" style="color:#7fb2ff;">${txHash}</a>`;
-    document.getElementById("buySwapBtn").disabled = true;
-    lastBuyMin = null;
-    await refreshBalances();
+    const txHash = await eth.request({ method: "eth_sendTransaction", params: [tx] });
+    out.innerHTML += `\n<span class="ok">Tx:</span> <a href="https://scan.dbkchain.io/tx/${txHash}" target="_blank" style="color:#7fb2ff;">${txHash}</a>`;
   } catch (e) {
-    outEl.innerHTML += `\n<span class="err">Error: ${e.message}</span>`;
+    out.innerHTML += `\n<span class="err">${e.message}</span>`;
   }
 }
 
-/* ══════════════════════════════════════════════════════════════════════
-   Sell
-══════════════════════════════════════════════════════════════════════ */
-let lastSellMin = null;
-
+/* ---------- Sell ---------- */
 async function onSellApprove() {
-  if (!account) { alert("Connect wallet first."); return; }
-  showOut("sellOut", "checking allowance…");
-  try {
-    const amountIn = toWei(document.getElementById("sellAmount").value || "0");
-    const allowHex = await rpcCall("eth_call", [{ to: NOXA, data: encodeAllowance(account, ROUTER) }, "latest"]);
-    if (BigInt(allowHex) >= amountIn) {
-      showOut("sellOut", `<span class="ok">✓ Allowance already sufficient</span>. Proceed to Simulate.`);
-      return;
-    }
-    const txHash = await window.ethereum.request({ method: "eth_sendTransaction", params: [{ from: account, to: NOXA, data: encodeApprove(ROUTER, 2n**256n - 1n) }] });
-    showOut("sellOut", `<span class="ok">Approve sent (max allowance):</span>\n<a href="https://scan.dbkchain.io/tx/${txHash}" target="_blank" style="color:#7fb2ff;">${txHash}</a>\n\nWait for confirmation, then click Simulate.`);
-  } catch (e) { showOut("sellOut", `<span class="err">Error: ${e.message}</span>`); }
-}
-
-async function onSellSimulate() {
-  document.getElementById("sellSwapBtn").disabled = true;
-  lastSellMin = null;
-  showOut("sellOut", "simulating…");
+  const out = document.getElementById("sellOut");
+  if (!account) { out.innerHTML = '<span class="err">Connect wallet first.</span>'; return; }
+  out.textContent = "checking allowance...";
   try {
     const amountStr = document.getElementById("sellAmount").value || "0";
-    const slip = parseFloat(document.getElementById("sellSlippage").value || "3");
-    const dryRun = document.getElementById("sellDryRun").checked;
     const amountIn = toWei(amountStr);
-    if (amountIn <= 0n) throw new Error("Enter a valid amount.");
-    const expectedOut = await simulateSwap({ tokenIn: NOXA, tokenOut: WETH, amountIn, dryRun, payNative: false });
-    const minOut = (expectedOut * BigInt(Math.round((100 - slip) * 100))) / 10000n;
-    lastSellMin = { amountIn, minOut, deadline: BigInt(Math.floor(Date.now() / 1000) + 1200) };
-
-    showOut("sellOut", (dryRun ? '<span class="pill">DRY RUN</span>\n' : '') +
-      `<div class="sim-result">` +
-      `<div class="sim-row"><span class="label">You receive (est.)</span><span class="value">${fromWei(expectedOut, 18, 6)} WETH</span></div>` +
-      `<div class="sim-row"><span class="label">Min received (${slip}% slip)</span><span class="value">${fromWei(minOut, 18, 6)} WETH</span></div>` +
-      `<div class="sim-row"><span class="label">You sell</span><span class="value">${Number(fromWei(amountIn)).toLocaleString()} NOXA</span></div>` +
-      `</div>`);
-    if (account) document.getElementById("sellSwapBtn").disabled = false;
+    const allowanceHex = await rpcCall("eth_call", [{ to: NOXA, data: encodeAllowance(account, ROUTER) }, "latest"]);
+    const allowance = BigInt(allowanceHex);
+    if (allowance >= amountIn) {
+      out.innerHTML = `<span class="ok">Allowance sufficient</span> (${fromWei(allowance)} NOXA).`;
+      return;
+    }
+    const eth = await ensureWallet();
+    const data = encodeApprove(ROUTER, amountIn);
+    const txHash = await eth.request({ method: "eth_sendTransaction", params: [{ from: account, to: NOXA, data }] });
+    out.innerHTML = `<span class="ok">Approve sent:</span> ${txHash}\nWait for confirmation, then simulate.`;
   } catch (e) {
-    showOut("sellOut", `<span class="err">Simulation failed: ${e.message}</span>`);
+    out.innerHTML = `<span class="err">${e.message}</span>`;
   }
 }
 
-async function onSellSwap() {
-  if (!account) { alert("Connect wallet first."); return; }
-  if (!lastSellMin) { alert("Run simulation first."); return; }
-  const outEl = document.getElementById("sellOut");
-  outEl.innerHTML += `\n<span style="color:#8a929c;">Waiting for wallet confirmation…</span>`;
+let lastSellMin = null;
+async function onSellSimulate() {
+  const out = document.getElementById("sellOut");
+  out.textContent = "simulating...";
+  document.getElementById("sellSwapBtn").disabled = true;
   try {
-    const data = encodeExactInputSingle({
-      tokenIn: NOXA, tokenOut: WETH, recipient: account,
-      amountIn: lastSellMin.amountIn, amountOutMinimum: lastSellMin.minOut,
-      deadline: lastSellMin.deadline,
-    });
-    const txHash = await window.ethereum.request({ method: "eth_sendTransaction", params: [{ from: account, to: ROUTER, data }] });
-    outEl.innerHTML += `\n<span class="ok">✓ Transaction sent!</span>\n<a href="https://scan.dbkchain.io/tx/${txHash}" target="_blank" style="color:#7fb2ff;">${txHash}</a>`;
-    document.getElementById("sellSwapBtn").disabled = true;
-    lastSellMin = null;
-    await refreshBalances();
-  } catch (e) {
-    outEl.innerHTML += `\n<span class="err">Error: ${e.message}</span>`;
-  }
-}
-
-/* ══════════════════════════════════════════════════════════════════════
-   Tabs
-══════════════════════════════════════════════════════════════════════ */
-document.querySelectorAll(".tab").forEach(tab => {
-  tab.onclick = () => {
-    document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
-    document.querySelectorAll(".tabpanel").forEach(p => p.classList.remove("active"));
-    tab.classList.add("active");
-    document.getElementById("tab-" + tab.dataset.tab).classList.add("active");
-  };
-});
-
-document.getElementById("connectBtn").onclick = connectWallet;
-document.getElementById("refreshPriceBtn").onclick = fetchPrice;
-
-/* auto-fetch price on load */
-fetchPrice();
-</script>
-</body>
-</html>
+    const amountStr = document.getElementById("sellAmount").value || "0";
+    const slippage = parseFloat(document.getElementById("sellSlippage").value || "5");
+   
