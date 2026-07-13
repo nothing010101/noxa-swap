@@ -263,9 +263,10 @@ async function rpcCall(method, params) {
 }
 
 function encodeExactInputSingle({ tokenIn, tokenOut, recipient, amountIn, amountOutMinimum }) {
+  const deadline = BigInt(Math.floor(Date.now() / 1000) + 1200); // 20 min
   return "0x04e45aaf"
     + addrParam(tokenIn) + addrParam(tokenOut) + uintParam(FEE)
-    + addrParam(recipient) + uintParam(amountIn) + uintParam(amountOutMinimum) + uintParam(0n);
+    + addrParam(recipient) + uintParam(deadline) + uintParam(amountIn) + uintParam(amountOutMinimum) + uintParam(0n);
 }
 function encodeApprove(spender, amount) {
   return "0x095ea7b3" + addrParam(spender) + uintParam(amount);
@@ -462,4 +463,62 @@ async function onSellSimulate() {
   try {
     const amountStr = document.getElementById("sellAmount").value || "0";
     const slippage = parseFloat(document.getElementById("sellSlippage").value || "5");
-   
+    const dryRun = document.getElementById("sellDryRun").checked;
+    const amountIn = toWei(amountStr);
+    if (amountIn <= 0n) throw new Error("Enter an amount");
+    const expectedOut = await simulateSwap({ tokenIn: NOXA, tokenOut: WETH, amountIn, dryRun, payNative: false });
+    const minOut = (expectedOut * BigInt(Math.round((100 - slippage) * 100))) / 10000n;
+    lastSellMin = { amountIn, minOut };
+    out.innerHTML =
+      (dryRun ? '<span class="pill">DRY RUN</span> ' : '') +
+      `Output: <b>${fromWei(expectedOut)}</b> WETH · min (${slippage}%): <b>${fromWei(minOut)}</b> WETH`;
+    if (account) document.getElementById("sellSwapBtn").disabled = false;
+  } catch (e) {
+    out.innerHTML = `<span class="err">${e.message} (allowance may be too low — try "Approve" first)</span>`;
+  }
+}
+
+async function onSellSwap() {
+  const out = document.getElementById("sellOut");
+  if (!account) { out.innerHTML += '\n<span class="err">Connect wallet first.</span>'; return; }
+  if (!lastSellMin) { out.innerHTML += '\n<span class="err">Simulate first.</span>'; return; }
+  try {
+    const eth = await ensureWallet();
+    const data = encodeExactInputSingle({
+      tokenIn: NOXA, tokenOut: WETH, recipient: account,
+      amountIn: lastSellMin.amountIn, amountOutMinimum: lastSellMin.minOut,
+    });
+    const txHash = await eth.request({ method: "eth_sendTransaction", params: [{ from: account, to: ROUTER, data }] });
+    out.innerHTML += `\n<span class="ok">Tx:</span> <a href="https://scan.dbkchain.io/tx/${txHash}" target="_blank" style="color:#7fb2ff;">${txHash}</a>`;
+  } catch (e) {
+    out.innerHTML += `\n<span class="err">${e.message}</span>`;
+  }
+}
+
+/* ---------- Tabs ---------- */
+document.querySelectorAll(".tab").forEach(tab => {
+  tab.onclick = () => {
+    document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+    document.querySelectorAll(".tabpanel").forEach(p => p.classList.remove("active"));
+    tab.classList.add("active");
+    document.getElementById("tab-" + tab.dataset.tab).classList.add("active");
+  };
+});
+
+document.getElementById("connectBtn").onclick = connectWallet;
+document.getElementById("priceBtn").onclick = fetchPoolPrice;
+document.getElementById("buyApproveBtn").onclick = onBuyApprove;
+document.getElementById("buySimBtn").onclick = onBuySimulate;
+document.getElementById("buySwapBtn").onclick = onBuySwap;
+document.getElementById("sellApproveBtn").onclick = onSellApprove;
+document.getElementById("sellSimBtn").onclick = onSellSimulate;
+document.getElementById("sellSwapBtn").onclick = onSellSwap;
+
+document.querySelectorAll('input[name="buyPayWith"]').forEach(r => {
+  r.onchange = () => {
+    document.getElementById("buyApproveBtn").style.display = buyPayNative() ? "none" : "";
+  };
+});
+</script>
+</body>
+</html>
